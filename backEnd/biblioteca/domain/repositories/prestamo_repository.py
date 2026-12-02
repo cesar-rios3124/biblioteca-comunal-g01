@@ -37,5 +37,13 @@ class PrestamoRepository(ABC):
         pass
 
     @abstractmethod
+    def listar_libros_mas_prestados(self) -> list[dict]:
+        pass
+
+    @abstractmethod
+    def listar_prestamos_atrasados(self) -> list[dict]:
+        pass
+
+    @abstractmethod
     def eliminar(self, id_prestamo: int) -> bool:
         pass

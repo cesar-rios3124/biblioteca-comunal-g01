@@ -1,7 +1,13 @@
 
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
+
+from biblioteca.adaptadores.permisos import (
+    puede_administrar_libros,
+    puede_gestionar_prestamos,
+)
 
 from biblioteca.infrastructure.repositories.prestamo_repository_oracle import (
     PrestamoRepositoryOracle,
@@ -41,6 +47,7 @@ from biblioteca.application.exceptions import (
 
 
 @api_view(["GET", "POST"])
+@permission_classes([IsAuthenticated])
 def detalles_prestamo(request, id_prestamo):
     prestamo_repo = PrestamoRepositoryOracle()
     detalle_repo = DetallePrestamoRepositoryOracle()
@@ -53,6 +60,12 @@ def detalles_prestamo(request, id_prestamo):
 
         return Response(
             DetallePrestamoSerializer(resultado, many=True).data
+        )
+
+    if not puede_gestionar_prestamos(request.user):
+        return Response(
+            {"error": "No tienes permisos para realizar esta acción."},
+            status=status.HTTP_403_FORBIDDEN,
         )
 
     serializer = DetallePrestamoSerializer(data=request.data)
@@ -106,10 +119,17 @@ def detalles_prestamo(request, id_prestamo):
 
 
 @api_view(["PUT", "DELETE"])
+@permission_classes([IsAuthenticated])
 def detalle_prestamo(request, id_prestamo, id_libro):
     detalle_repo = DetallePrestamoRepositoryOracle()
     prestamo_repo = PrestamoRepositoryOracle()
     libro_repo = LibroRepositoryOracle()
+
+    if not puede_administrar_libros(request.user):
+        return Response(
+            {"error": "No tienes permisos para realizar esta acción."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
 
     if request.method == "PUT":
         serializer = DetallePrestamoSerializer(data=request.data)

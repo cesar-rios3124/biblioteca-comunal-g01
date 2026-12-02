@@ -2,7 +2,9 @@
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from rest_framework import status
-from rest_framework.permissions import IsAuthenticated, BasePermission
+from rest_framework.permissions import IsAuthenticated
+
+from biblioteca.adaptadores.permisos import puede_administrar_libros
 
 from biblioteca.infrastructure.repositories.libro_repository_oracle import (
     LibroRepositoryOracle,
@@ -23,20 +25,6 @@ from biblioteca.application.exceptions import (
 )
 
 
-class EsAdministradorBiblioteca(BasePermission):
-    def has_permission(self, request, view):
-        return (
-            request.user
-            and request.user.is_authenticated
-            and (
-                request.user.is_superuser
-                or request.user.groups.filter(
-                    name="Administrador de Biblioteca"
-                ).exists()
-            )
-        )
-
-
 @api_view(["GET", "POST"])
 @permission_classes([IsAuthenticated])
 def libros(request):
@@ -46,7 +34,7 @@ def libros(request):
         resultado = ListarLibros(repositorio).ejecutar()
         return Response(LibroSerializer(resultado, many=True).data)
 
-    if not EsAdministradorBiblioteca().has_permission(request, None):
+    if not puede_administrar_libros(request.user):
         return Response(
             {"error": "No tienes permisos para realizar esta acción."},
             status=status.HTTP_403_FORBIDDEN,
@@ -93,7 +81,7 @@ def libro_detalle(request, id_libro):
 
         return Response(LibroSerializer(libro).data)
 
-    if not EsAdministradorBiblioteca().has_permission(request, None):
+    if not puede_administrar_libros(request.user):
         return Response(
             {"error": "No tienes permisos para realizar esta acción."},
             status=status.HTTP_403_FORBIDDEN,

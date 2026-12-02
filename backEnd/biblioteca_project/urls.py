@@ -35,6 +35,12 @@ from biblioteca.adaptadores.views.detalle_prestamo_views import (
     detalle_prestamo,
 )
 
+from biblioteca.adaptadores.views.reporte_views import (
+    reporte_libros_mas_prestados,
+    reporte_prestamos_atrasados,
+)
+
+
 urlpatterns = [
     path("admin/", admin.site.urls),
 
@@ -64,4 +70,16 @@ urlpatterns = [
     # CRUD de detalles de préstamos
     path("api/prestamos/<int:id_prestamo>/detalles/", detalles_prestamo, name="detalles_prestamo"),
     path("api/prestamos/<int:id_prestamo>/detalles/<int:id_libro>/", detalle_prestamo, name="detalle_prestamo"),
+
+    # Reportes de biblioteca
+    path(
+        "api/reportes/libros-mas-prestados/",
+        reporte_libros_mas_prestados,
+        name="reporte_libros_mas_prestados",
+    ),
+    path(
+        "api/reportes/prestamos-atrasados/",
+        reporte_prestamos_atrasados,
+        name="reporte_prestamos_atrasados",
+    ),
 ]

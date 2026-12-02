@@ -2,7 +2,9 @@
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from rest_framework import status
-from rest_framework.permissions import IsAuthenticated, BasePermission
+from rest_framework.permissions import IsAuthenticated
+
+from biblioteca.adaptadores.permisos import puede_administrar_libros
 
 from biblioteca.infrastructure.repositories.genero_repository_oracle import (
     GeneroRepositoryOracle,
@@ -23,20 +25,6 @@ from biblioteca.application.exceptions import (
 )
 
 
-class EsAdministradorBiblioteca(BasePermission):
-    def has_permission(self, request, view):
-        return (
-            request.user
-            and request.user.is_authenticated
-            and (
-                request.user.is_superuser
-                or request.user.groups.filter(
-                    name="Administrador de Biblioteca"
-                ).exists()
-            )
-        )
-
-
 @api_view(["GET", "POST"])
 @permission_classes([IsAuthenticated])
 def generos(request):
@@ -46,29 +34,34 @@ def generos(request):
         resultado = ListarGeneros(repositorio).ejecutar()
         return Response(GeneroSerializer(resultado, many=True).data)
 
-    if not EsAdministradorBiblioteca().has_permission(request, None):
+    if not puede_administrar_libros(request.user):
         return Response(
             {"error": "No tienes permisos para realizar esta acción."},
-            status=status.HTTP_403_FORBIDDEN
+            status=status.HTTP_403_FORBIDDEN,
         )
 
     serializer = GeneroSerializer(data=request.data)
 
     if not serializer.is_valid():
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST,
+        )
 
     try:
         resultado = CrearGenero(repositorio).ejecutar(
             **serializer.validated_data
         )
+
         return Response(
             GeneroSerializer(resultado).data,
-            status=status.HTTP_201_CREATED
+            status=status.HTTP_201_CREATED,
         )
+
     except GeneroDuplicadoError as error:
         return Response(
             {"error": str(error)},
-            status=status.HTTP_409_CONFLICT
+            status=status.HTTP_409_CONFLICT,
         )
 
 
@@ -83,39 +76,44 @@ def genero_detalle(request, id_genero):
         if genero is None:
             return Response(
                 {"error": "Género no encontrado."},
-                status=status.HTTP_404_NOT_FOUND
+                status=status.HTTP_404_NOT_FOUND,
             )
 
         return Response(GeneroSerializer(genero).data)
 
-    if not EsAdministradorBiblioteca().has_permission(request, None):
+    if not puede_administrar_libros(request.user):
         return Response(
             {"error": "No tienes permisos para realizar esta acción."},
-            status=status.HTTP_403_FORBIDDEN
+            status=status.HTTP_403_FORBIDDEN,
         )
 
     if request.method == "PUT":
         serializer = GeneroSerializer(data=request.data)
 
         if not serializer.is_valid():
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                serializer.errors,
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         try:
             resultado = ActualizarGenero(repositorio).ejecutar(
                 id_genero=id_genero,
-                **serializer.validated_data
+                **serializer.validated_data,
             )
+
             return Response(GeneroSerializer(resultado).data)
 
         except GeneroNoEncontradoError as error:
             return Response(
                 {"error": str(error)},
-                status=status.HTTP_404_NOT_FOUND
+                status=status.HTTP_404_NOT_FOUND,
             )
+
         except GeneroDuplicadoError as error:
             return Response(
                 {"error": str(error)},
-                status=status.HTTP_409_CONFLICT
+                status=status.HTTP_409_CONFLICT,
             )
 
     try:
@@ -125,10 +123,11 @@ def genero_detalle(request, id_genero):
     except GeneroNoEncontradoError as error:
         return Response(
             {"error": str(error)},
-            status=status.HTTP_404_NOT_FOUND
+            status=status.HTTP_404_NOT_FOUND,
         )
+
     except ValueError as error:
         return Response(
             {"error": str(error)},
-            status=status.HTTP_409_CONFLICT
+            status=status.HTTP_409_CONFLICT,
         )

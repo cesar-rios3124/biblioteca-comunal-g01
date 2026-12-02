@@ -92,9 +92,15 @@ def logout(request):
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def me(request):
+    roles = list(
+        request.user.groups.values_list("name", flat=True)
+    )
+
     return JsonResponse({
         "id": request.user.id,
         "username": request.user.username,
         "email": request.user.email,
-        "autenticado": True
+        "autenticado": True,
+        "roles": roles,
+        "es_superusuario": request.user.is_superuser
     })

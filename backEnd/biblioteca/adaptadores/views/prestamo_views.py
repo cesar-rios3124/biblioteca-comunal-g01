@@ -1,7 +1,13 @@
 
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from rest_framework import status, serializers
+from rest_framework.permissions import IsAuthenticated
+
+from biblioteca.adaptadores.permisos import (
+    puede_administrar_libros,
+    puede_gestionar_prestamos,
+)
 
 from biblioteca.infrastructure.repositories.prestamo_repository_oracle import (
     PrestamoRepositoryOracle,
@@ -42,6 +48,7 @@ from biblioteca.application.exceptions import (
 
 
 @api_view(["GET", "POST"])
+@permission_classes([IsAuthenticated])
 def prestamos(request):
     prestamo_repo = PrestamoRepositoryOracle()
     socio_repo = SocioRepositoryOracle()
@@ -51,6 +58,12 @@ def prestamos(request):
     if request.method == "GET":
         resultado = ListarPrestamos(prestamo_repo).ejecutar()
         return Response(PrestamoSerializer(resultado, many=True).data)
+
+    if not puede_gestionar_prestamos(request.user):
+        return Response(
+            {"error": "No tienes permisos para realizar esta acción."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
 
     id_socio = request.data.get("id_socio")
     detalles = request.data.get("detalles")
@@ -123,6 +136,7 @@ def prestamos(request):
 
 
 @api_view(["GET", "PUT", "DELETE"])
+@permission_classes([IsAuthenticated])
 def prestamo_detalle(request, id_prestamo):
     prestamo_repo = PrestamoRepositoryOracle()
     detalle_repo = DetallePrestamoRepositoryOracle()
@@ -145,6 +159,12 @@ def prestamo_detalle(request, id_prestamo):
                 many=True,
             ).data,
         })
+
+    if not puede_administrar_libros(request.user):
+        return Response(
+            {"error": "No tienes permisos para realizar esta acción."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
 
     if request.method == "PUT":
         fecha = request.data.get("fecha_devolucion_esperada")
@@ -184,11 +204,7 @@ def prestamo_detalle(request, id_prestamo):
             )
 
     try:
-        EliminarPrestamo(
-            prestamo_repo,
-            detalle_repo,
-        ).ejecutar(id_prestamo)
-
+        EliminarPrestamo(prestamo_repo, detalle_repo).ejecutar(id_prestamo)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     except PrestamoNoEncontradoError as error:
@@ -205,7 +221,14 @@ def prestamo_detalle(request, id_prestamo):
 
 
 @api_view(["POST"])
+@permission_classes([IsAuthenticated])
 def devolver_prestamo(request, id_prestamo):
+    if not puede_gestionar_prestamos(request.user):
+        return Response(
+            {"error": "No tienes permisos para realizar esta acción."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
     prestamo_repo = PrestamoRepositoryOracle()
     detalle_repo = DetallePrestamoRepositoryOracle()
     libro_repo = LibroRepositoryOracle()

@@ -42,45 +42,55 @@ class PrestamoRepositoryOracle(PrestamoRepository):
         with connections["negocio"].cursor() as cursor:
             cursor.execute(
                 """
-                SELECT ID_PRESTAMO, ID_SOCIO, FECHA_PRESTAMO,
-                       FECHA_DEVOLUCION_ESPERADA, ESTADO
+                SELECT
+                    ID_PRESTAMO,
+                    ID_SOCIO,
+                    FECHA_PRESTAMO,
+                    FECHA_DEVOLUCION_ESPERADA,
+                    ESTADO
                 FROM PRESTAMOS
                 WHERE ID_PRESTAMO = %s
                 """,
                 [id_prestamo],
             )
+
             fila = cursor.fetchone()
 
         if fila is None:
             return None
 
         return Prestamo(
+            id_prestamo=fila[0],
             id_socio=fila[1],
             fecha_prestamo=fila[2],
             fecha_devolucion_esperada=fila[3],
             estado=fila[4],
-            id_prestamo=fila[0],
         )
 
     def listar(self):
         with connections["negocio"].cursor() as cursor:
             cursor.execute(
                 """
-                SELECT ID_PRESTAMO, ID_SOCIO, FECHA_PRESTAMO,
-                       FECHA_DEVOLUCION_ESPERADA, ESTADO
+                SELECT
+                    ID_PRESTAMO,
+                    ID_SOCIO,
+                    FECHA_PRESTAMO,
+                    FECHA_DEVOLUCION_ESPERADA,
+                    ESTADO
                 FROM PRESTAMOS
                 ORDER BY ID_PRESTAMO
                 """
             )
+
             filas = cursor.fetchall()
 
         return [
             Prestamo(
+                id_prestamo=fila[0],
                 id_socio=fila[1],
                 fecha_prestamo=fila[2],
                 fecha_devolucion_esperada=fila[3],
                 estado=fila[4],
-                id_prestamo=fila[0],
             )
             for fila in filas
         ]
@@ -89,33 +99,39 @@ class PrestamoRepositoryOracle(PrestamoRepository):
         with connections["negocio"].cursor() as cursor:
             cursor.execute(
                 """
-                SELECT ID_PRESTAMO, ID_SOCIO, FECHA_PRESTAMO,
-                       FECHA_DEVOLUCION_ESPERADA, ESTADO
+                SELECT
+                    ID_PRESTAMO,
+                    ID_SOCIO,
+                    FECHA_PRESTAMO,
+                    FECHA_DEVOLUCION_ESPERADA,
+                    ESTADO
                 FROM PRESTAMOS
                 WHERE ID_SOCIO = %s
                 ORDER BY ID_PRESTAMO
                 """,
                 [id_socio],
             )
+
             filas = cursor.fetchall()
 
         return [
             Prestamo(
+                id_prestamo=fila[0],
                 id_socio=fila[1],
                 fecha_prestamo=fila[2],
                 fecha_devolucion_esperada=fila[3],
                 estado=fila[4],
-                id_prestamo=fila[0],
             )
             for fila in filas
         ]
 
-    def actualizar(self, prestamo: Prestamo):
+    def actualizar(self, prestamo: Prestamo) -> Prestamo:
         with connections["negocio"].cursor() as cursor:
             cursor.execute(
                 """
                 UPDATE PRESTAMOS
-                SET ID_SOCIO = %s,
+                SET
+                    ID_SOCIO = %s,
                     FECHA_PRESTAMO = %s,
                     FECHA_DEVOLUCION_ESPERADA = %s,
                     ESTADO = %s
@@ -148,6 +164,77 @@ class PrestamoRepositoryOracle(PrestamoRepository):
             )
 
             return cursor.rowcount
+
+    def listar_libros_mas_prestados(self) -> list[dict]:
+        with connections["negocio"].cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT *
+                FROM (
+                    SELECT
+                        L.ID_LIBRO,
+                        L.TITULO,
+                        L.AUTOR,
+                        SUM(D.CANTIDAD) AS TOTAL_PRESTAMOS
+                    FROM DETALLE_PRESTAMO D
+                    INNER JOIN LIBROS L
+                        ON L.ID_LIBRO = D.ID_LIBRO
+                    GROUP BY
+                        L.ID_LIBRO,
+                        L.TITULO,
+                        L.AUTOR
+                    ORDER BY
+                        TOTAL_PRESTAMOS DESC,
+                        L.TITULO ASC
+                )
+                WHERE ROWNUM <= 5
+                """
+            )
+
+            filas = cursor.fetchall()
+
+        return [
+            {
+                "id_libro": fila[0],
+                "titulo": fila[1],
+                "autor": fila[2],
+                "total_prestamos": fila[3],
+            }
+            for fila in filas
+        ]
+
+    def listar_prestamos_atrasados(self) -> list[dict]:
+        with connections["negocio"].cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT
+                    P.ID_PRESTAMO,
+                    P.ID_SOCIO,
+                    S.NOMBRE,
+                    P.FECHA_PRESTAMO,
+                    P.FECHA_DEVOLUCION_ESPERADA,
+                    P.ESTADO
+                FROM PRESTAMOS P
+                INNER JOIN SOCIOS S
+                    ON S.ID_SOCIO = P.ID_SOCIO
+                WHERE P.ESTADO = 'atrasado'
+                ORDER BY P.FECHA_DEVOLUCION_ESPERADA ASC
+                """
+            )
+
+            filas = cursor.fetchall()
+
+        return [
+            {
+                "id_prestamo": fila[0],
+                "id_socio": fila[1],
+                "nombre_socio": fila[2],
+                "fecha_prestamo": fila[3],
+                "fecha_devolucion_esperada": fila[4],
+                "estado": fila[5],
+            }
+            for fila in filas
+        ]
 
     def eliminar(self, id_prestamo: int) -> bool:
         with connections["negocio"].cursor() as cursor:

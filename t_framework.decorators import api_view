@@ -1,0 +1,268 @@
+[1mdiff --git a/backEnd/biblioteca/adaptadores/views/detalle_prestamo_views.py b/backEnd/biblioteca/adaptadores/views/detalle_prestamo_views.py[m
+[1mindex 6bd0523..c914ee8 100644[m
+[1m--- a/backEnd/biblioteca/adaptadores/views/detalle_prestamo_views.py[m
+[1m+++ b/backEnd/biblioteca/adaptadores/views/detalle_prestamo_views.py[m
+[36m@@ -1,7 +1,8 @@[m
+ [m
+[31m-from rest_framework.decorators import api_view[m
+[32m+[m[32mfrom rest_framework.decorators import api_view, permission_classes[m
+ from rest_framework.response import Response[m
+ from rest_framework import status[m
+[32m+[m[32mfrom rest_framework.permissions import IsAuthenticated, BasePermission[m
+ [m
+ from biblioteca.infrastructure.repositories.prestamo_repository_oracle import ([m
+     PrestamoRepositoryOracle,[m
+[36m@@ -40,7 +41,26 @@[m [mfrom biblioteca.application.exceptions import ([m
+ )[m
+ [m
+ [m
+[32m+[m[32mclass EsAdministradorBiblioteca(BasePermission):[m
+[32m+[m[32m    def has_permission(self, request, view):[m
+[32m+[m[32m        return ([m
+[32m+[m[32m            request.user[m
+[32m+[m[32m            and request.user.is_authenticated[m
+[32m+[m[32m            and ([m
+[32m+[m[32m                request.user.is_superuser[m
+[32m+[m[32m                or request.user.groups.filter([m
+[32m+[m[32m                    name="Administrador de Biblioteca"[m
+[32m+[m[32m                ).exists()[m
+[32m+[m[32m            )[m
+[32m+[m[32m        )[m
+[32m+[m
+[32m+[m
+[32m+[m[32mdef verificar_administrador(request):[m
+[32m+[m[32m    return EsAdministradorBiblioteca().has_permission(request, None)[m
+[32m+[m
+[32m+[m
+ @api_view(["GET", "POST"])[m
+[32m+[m[32m@permission_classes([IsAuthenticated])[m
+ def detalles_prestamo(request, id_prestamo):[m
+     prestamo_repo = PrestamoRepositoryOracle()[m
+     detalle_repo = DetallePrestamoRepositoryOracle()[m
+[36m@@ -55,6 +75,12 @@[m [mdef detalles_prestamo(request, id_prestamo):[m
+             DetallePrestamoSerializer(resultado, many=True).data[m
+         )[m
+ [m
+[32m+[m[32m    if not verificar_administrador(request):[m
+[32m+[m[32m        return Response([m
+[32m+[m[32m            {"error": "No tienes permisos para realizar esta acción."},[m
+[32m+[m[32m            status=status.HTTP_403_FORBIDDEN,[m
+[32m+[m[32m        )[m
+[32m+[m
+     serializer = DetallePrestamoSerializer(data=request.data)[m
+ [m
+     if not serializer.is_valid():[m
+[36m@@ -106,11 +132,18 @@[m [mdef detalles_prestamo(request, id_prestamo):[m
+ [m
+ [m
+ @api_view(["PUT", "DELETE"])[m
+[32m+[m[32m@permission_classes([IsAuthenticated])[m
+ def detalle_prestamo(request, id_prestamo, id_libro):[m
+     detalle_repo = DetallePrestamoRepositoryOracle()[m
+     prestamo_repo = PrestamoRepositoryOracle()[m
+     libro_repo = LibroRepositoryOracle()[m
+ [m
+[32m+[m[32m    if not verificar_administrador(request):[m
+[32m+[m[32m        return Response([m
+[32m+[m[32m            {"error": "No tienes permisos para realizar esta acción."},[m
+[32m+[m[32m            status=status.HTTP_403_FORBIDDEN,[m
+[32m+[m[32m        )[m
+[32m+[m
+     if request.method == "PUT":[m
+         serializer = DetallePrestamoSerializer(data=request.data)[m
+ [m
+[1mdiff --git a/backEnd/biblioteca/adaptadores/views/prestamo_views.py b/backEnd/biblioteca/adaptadores/views/prestamo_views.py[m
+[1mindex 7d11553..afa10d7 100644[m
+[1m--- a/backEnd/biblioteca/adaptadores/views/prestamo_views.py[m
+[1m+++ b/backEnd/biblioteca/adaptadores/views/prestamo_views.py[m
+[36m@@ -1,7 +1,8 @@[m
+ [m
+[31m-from rest_framework.decorators import api_view[m
+[32m+[m[32mfrom rest_framework.decorators import api_view, permission_classes[m
+ from rest_framework.response import Response[m
+ from rest_framework import status, serializers[m
+[32m+[m[32mfrom rest_framework.permissions import IsAuthenticated, BasePermission[m
+ [m
+ from biblioteca.infrastructure.repositories.prestamo_repository_oracle import ([m
+     PrestamoRepositoryOracle,[m
+[36m@@ -41,7 +42,26 @@[m [mfrom biblioteca.application.exceptions import ([m
+ )[m
+ [m
+ [m
+[32m+[m[32mclass EsAdministradorBiblioteca(BasePermission):[m
+[32m+[m[32m    def has_permission(self, request, view):[m
+[32m+[m[32m        return ([m
+[32m+[m[32m            request.user[m
+[32m+[m[32m            and request.user.is_authenticated[m
+[32m+[m[32m            and ([m
+[32m+[m[32m                request.user.is_superuser[m
+[32m+[m[32m                or request.user.groups.filter([m
+[32m+[m[32m                    name="Administrador de Biblioteca"[m
+[32m+[m[32m                ).exists()[m
+[32m+[m[32m            )[m
+[32m+[m[32m        )[m
+[32m+[m
+[32m+[m
+[32m+[m[32mdef verificar_administrador(request):[m
+[32m+[m[32m    return EsAdministradorBiblioteca().has_permission(request, None)[m
+[32m+[m
+[32m+[m
+ @api_view(["GET", "POST"])[m
+[32m+[m[32m@permission_classes([IsAuthenticated])[m
+ def prestamos(request):[m
+     prestamo_repo = PrestamoRepositoryOracle()[m
+     socio_repo = SocioRepositoryOracle()[m
+[36m@@ -52,6 +72,12 @@[m [mdef prestamos(request):[m
+         resultado = ListarPrestamos(prestamo_repo).ejecutar()[m
+         return Response(PrestamoSerializer(resultado, many=True).data)[m
+ [m
+[32m+[m[32m    if not verificar_administrador(request):[m
+[32m+[m[32m        return Response([m
+[32m+[m[32m            {"error": "No tienes permisos para realizar esta acción."},[m
+[32m+[m[32m            status=status.HTTP_403_FORBIDDEN,[m
+[32m+[m[32m        )[m
+[32m+[m
+     id_socio = request.data.get("id_socio")[m
+     detalles = request.data.get("detalles")[m
+ [m
+[36m@@ -72,10 +98,7 @@[m [mdef prestamos(request):[m
+     serializer = DetallePrestamoSerializer(data=detalles, many=True)[m
+ [m
+     if not serializer.is_valid():[m
+[31m-        return Response([m
+[31m-            serializer.errors,[m
+[31m-            status=status.HTTP_400_BAD_REQUEST,[m
+[31m-        )[m
+[32m+[m[32m        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)[m
+ [m
+     try:[m
+         resultado = CrearPrestamo([m
+[36m@@ -97,17 +120,9 @@[m [mdef prestamos(request):[m
+         )[m
+ [m
+     except SocioNoEncontradoError as error:[m
+[31m-        return Response([m
+[31m-            {"error": str(error)},[m
+[31m-            status=status.HTTP_404_NOT_FOUND,[m
+[31m-        )[m
+[31m-[m
+[32m+[m[32m        return Response({"error": str(error)}, status=status.HTTP_404_NOT_FOUND)[m
+     except LibroNoEncontradoError as error:[m
+[31m-        return Response([m
+[31m-            {"error": str(error)},[m
+[31m-            status=status.HTTP_404_NOT_FOUND,[m
+[31m-        )[m
+[31m-[m
+[32m+[m[32m        return Response({"error": str(error)}, status=status.HTTP_404_NOT_FOUND)[m
+     except ([m
+         SocioInactivoError,[m
+         SocioConPrestamoAtrasadoError,[m
+[36m@@ -116,13 +131,11 @@[m [mdef prestamos(request):[m
+         EstadoPrestamoInvalidoError,[m
+         ValueError,[m
+     ) as error:[m
+[31m-        return Response([m
+[31m-            {"error": str(error)},[m
+[31m-            status=status.HTTP_400_BAD_REQUEST,[m
+[31m-        )[m
+[32m+[m[32m        return Response({"error": str(error)}, status=status.HTTP_400_BAD_REQUEST)[m
+ [m
+ [m
+ @api_view(["GET", "PUT", "DELETE"])[m
+[32m+[m[32m@permission_classes([IsAuthenticated])[m
+ def prestamo_detalle(request, id_prestamo):[m
+     prestamo_repo = PrestamoRepositoryOracle()[m
+     detalle_repo = DetallePrestamoRepositoryOracle()[m
+[36m@@ -146,6 +159,12 @@[m [mdef prestamo_detalle(request, id_prestamo):[m
+             ).data,[m
+         })[m
+ [m
+[32m+[m[32m    if not verificar_administrador(request):[m
+[32m+[m[32m        return Response([m
+[32m+[m[32m            {"error": "No tienes permisos para realizar esta acción."},[m
+[32m+[m[32m            status=status.HTTP_403_FORBIDDEN,[m
+[32m+[m[32m        )[m
+[32m+[m
+     if request.method == "PUT":[m
+         fecha = request.data.get("fecha_devolucion_esperada")[m
+ [m
+[36m@@ -168,44 +187,32 @@[m [mdef prestamo_detalle(request, id_prestamo):[m
+                 id_prestamo,[m
+                 fecha_validada,[m
+             )[m
+[31m-[m
+             return Response(PrestamoSerializer(resultado).data)[m
+ [m
+         except PrestamoNoEncontradoError as error:[m
+[31m-            return Response([m
+[31m-                {"error": str(error)},[m
+[31m-                status=status.HTTP_404_NOT_FOUND,[m
+[31m-            )[m
+[31m-[m
+[32m+[m[32m            return Response({"error": str(error)}, status=status.HTTP_404_NOT_FOUND)[m
+         except EstadoPrestamoInvalidoError as error:[m
+[31m-            return Response([m
+[31m-                {"error": str(error)},[m
+[31m-                status=status.HTTP_409_CONFLICT,[m
+[31m-            )[m
+[32m+[m[32m            return Response({"error": str(error)}, status=status.HTTP_409_CONFLICT)[m
+ [m
+     try:[m
+[31m-        EliminarPrestamo([m
+[31m-            prestamo_repo,[m
+[31m-            detalle_repo,[m
+[31m-        ).ejecutar(id_prestamo)[m
+[31m-[m
+[32m+[m[32m        EliminarPrestamo(prestamo_repo, detalle_repo).ejecutar(id_prestamo)[m
+         return Response(status=status.HTTP_204_NO_CONTENT)[m
+ [m
+     except PrestamoNoEncontradoError as error:[m
+[31m-        return Response([m
+[31m-            {"error": str(error)},[m
+[31m-            status=status.HTTP_404_NOT_FOUND,[m
+[31m-        )[m
+[31m-[m
+[32m+[m[32m        return Response({"error": str(error)}, status=status.HTTP_404_NOT_FOUND)[m
+     except ValueError as error:[m
+[31m-        return Response([m
+[31m-            {"error": str(error)},[m
+[31m-            status=status.HTTP_409_CONFLICT,[m
+[31m-        )[m
+[32m+[m[32m        return Response({"error": str(error)}, status=status.HTTP_409_CONFLICT)[m
+ [m
+ [m
+ @api_view(["POST"])[m
+[32m+[m[32m@permission_classes([IsAuthenticated])[m
+ def devolver_prestamo(request, id_prestamo):[m
+[32m+[m[32m    if not verificar_administrador(request):[m
+[32m+[m[32m        return Response([m
+[32m+[m[32m            {"error": "No tienes permisos para realizar esta acción."},[m
+[32m+[m[32m            status=status.HTTP_403_FORBIDDEN,[m
+[32m+[m[32m        )[m
+[32m+[m
+     prestamo_repo = PrestamoRepositoryOracle()[m
+     detalle_repo = DetallePrestamoRepositoryOracle()[m
+     libro_repo = LibroRepositoryOracle()[m
+[36m@@ -220,19 +227,8 @@[m [mdef devolver_prestamo(request, id_prestamo):[m
+         return Response(PrestamoSerializer(resultado).data)[m
+ [m
+     except PrestamoNoEncontradoError as error:[m
+[31m-        return Response([m
+[31m-            {"error": str(error)},[m
+[31m-            status=status.HTTP_404_NOT_FOUND,[m
+[31m-        )[m
+[31m-[m
+[32m+[m[32m        return Response({"error": str(error)}, status=status.HTTP_404_NOT_FOUND)[m
+     except LibroNoEncontradoError as error:[m
+[31m-        return Response([m
+[31m-            {"error": str(error)},[m
+[31m-            status=status.HTTP_404_NOT_FOUND,[m
+[31m-        )[m
+[31m-[m
+[32m+[m[32m        return Response({"error": str(error)}, status=status.HTTP_404_NOT_FOUND)[m
+     except EstadoPrestamoInvalidoError as error:[m
+[31m-        return Response([m
+[31m-            {"error": str(error)},[m
+[31m-            status=status.HTTP_409_CONFLICT,[m
+[31m-        )[m
+[32m+[m[32m        return Response({"error": str(error)}, status=status.HTTP_409_CONFLICT)[m
