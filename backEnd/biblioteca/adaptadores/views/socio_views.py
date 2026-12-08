@@ -9,7 +9,11 @@ from biblioteca.adaptadores.permisos import puede_administrar_libros
 from biblioteca.infrastructure.repositories.socio_repository_oracle import (
     SocioRepositoryOracle,
 )
-from biblioteca.adaptadores.serializers.socio_serializer import SocioSerializer
+
+from biblioteca.adaptadores.serializers.socio_serializer import (
+    SocioEntradaSerializer,
+    SocioSalidaSerializer,
+)
 
 from biblioteca.application.use_cases.crear_socio import CrearSocio
 from biblioteca.application.use_cases.listar_socios import ListarSocios
@@ -29,7 +33,11 @@ def socios(request):
 
     if request.method == "GET":
         resultado = ListarSocios(repositorio).ejecutar()
-        return Response(SocioSerializer(resultado, many=True).data)
+
+        return Response(
+            SocioSalidaSerializer(resultado, many=True).data,
+            status=status.HTTP_200_OK,
+        )
 
     if not puede_administrar_libros(request.user):
         return Response(
@@ -37,7 +45,7 @@ def socios(request):
             status=status.HTTP_403_FORBIDDEN,
         )
 
-    serializer = SocioSerializer(data=request.data)
+    serializer = SocioEntradaSerializer(data=request.data)
 
     if not serializer.is_valid():
         return Response(
@@ -52,7 +60,7 @@ def socios(request):
         resultado = CrearSocio(repositorio).ejecutar(**datos)
 
         return Response(
-            SocioSerializer(resultado).data,
+            SocioSalidaSerializer(resultado).data,
             status=status.HTTP_201_CREATED,
         )
 
@@ -77,7 +85,10 @@ def socio_detalle(request, id_socio):
                 status=status.HTTP_404_NOT_FOUND,
             )
 
-        return Response(SocioSerializer(socio).data)
+        return Response(
+            SocioSalidaSerializer(socio).data,
+            status=status.HTTP_200_OK,
+        )
 
     if not puede_administrar_libros(request.user):
         return Response(
@@ -86,7 +97,7 @@ def socio_detalle(request, id_socio):
         )
 
     if request.method == "PUT":
-        serializer = SocioSerializer(data=request.data)
+        serializer = SocioEntradaSerializer(data=request.data)
 
         if not serializer.is_valid():
             return Response(
@@ -109,7 +120,10 @@ def socio_detalle(request, id_socio):
                     status=status.HTTP_404_NOT_FOUND,
                 )
 
-            return Response(SocioSerializer(resultado).data)
+            return Response(
+                SocioSalidaSerializer(resultado).data,
+                status=status.HTTP_200_OK,
+            )
 
         except SocioNoEncontradoError as error:
             return Response(
@@ -125,6 +139,7 @@ def socio_detalle(request, id_socio):
 
     try:
         EliminarSocio(repositorio).ejecutar(id_socio)
+
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     except SocioNoEncontradoError as error:

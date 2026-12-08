@@ -3,6 +3,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.pagination import PageNumberPagination
 
 from biblioteca.adaptadores.permisos import puede_administrar_libros
 
@@ -11,7 +12,8 @@ from biblioteca.infrastructure.repositories.genero_repository_oracle import (
 )
 
 from biblioteca.adaptadores.serializers.genero_serializer import (
-    GeneroSerializer,
+    GeneroEntradaSerializer,
+    GeneroSalidaSerializer,
 )
 
 from biblioteca.application.use_cases.crear_genero import CrearGenero
@@ -32,7 +34,23 @@ def generos(request):
 
     if request.method == "GET":
         resultado = ListarGeneros(repositorio).ejecutar()
-        return Response(GeneroSerializer(resultado, many=True).data)
+
+        # Búsqueda por nombre
+        busqueda = request.query_params.get("search", "").strip()
+
+        if busqueda:
+            resultado = [
+                genero for genero in resultado
+                if busqueda.lower() in genero.nombre.lower()
+            ]
+
+        # Paginación
+        paginador = PageNumberPagination()
+        pagina = paginador.paginate_queryset(resultado, request)
+
+        datos = GeneroSalidaSerializer(pagina, many=True).data
+
+        return paginador.get_paginated_response(datos)
 
     if not puede_administrar_libros(request.user):
         return Response(
@@ -40,7 +58,7 @@ def generos(request):
             status=status.HTTP_403_FORBIDDEN,
         )
 
-    serializer = GeneroSerializer(data=request.data)
+    serializer = GeneroEntradaSerializer(data=request.data)
 
     if not serializer.is_valid():
         return Response(
@@ -54,7 +72,7 @@ def generos(request):
         )
 
         return Response(
-            GeneroSerializer(resultado).data,
+            GeneroSalidaSerializer(resultado).data,
             status=status.HTTP_201_CREATED,
         )
 
@@ -79,7 +97,10 @@ def genero_detalle(request, id_genero):
                 status=status.HTTP_404_NOT_FOUND,
             )
 
-        return Response(GeneroSerializer(genero).data)
+        return Response(
+            GeneroSalidaSerializer(genero).data,
+            status=status.HTTP_200_OK,
+        )
 
     if not puede_administrar_libros(request.user):
         return Response(
@@ -88,7 +109,7 @@ def genero_detalle(request, id_genero):
         )
 
     if request.method == "PUT":
-        serializer = GeneroSerializer(data=request.data)
+        serializer = GeneroEntradaSerializer(data=request.data)
 
         if not serializer.is_valid():
             return Response(
@@ -102,7 +123,10 @@ def genero_detalle(request, id_genero):
                 **serializer.validated_data,
             )
 
-            return Response(GeneroSerializer(resultado).data)
+            return Response(
+                GeneroSalidaSerializer(resultado).data,
+                status=status.HTTP_200_OK,
+            )
 
         except GeneroNoEncontradoError as error:
             return Response(
@@ -118,6 +142,7 @@ def genero_detalle(request, id_genero):
 
     try:
         EliminarGenero(repositorio).ejecutar(id_genero)
+
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     except GeneroNoEncontradoError as error:

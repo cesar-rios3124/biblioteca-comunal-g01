@@ -130,13 +130,12 @@ DATABASES = {
 
     # Base de datos Oracle FreeSQL
     'negocio': {
-    'ENGINE': 'django.db.backends.oracle',
-    'NAME': f'{DB_HOST}:{DB_PORT}/{DB_SERVICE}',
-    'USER': DB_USER,
-    'PASSWORD': DB_PASSWORD,
-    'HOST': '',
-    'PORT': '',
-
+        'ENGINE': 'django.db.backends.oracle',
+        'NAME': f'{DB_HOST}:{DB_PORT}/{DB_SERVICE}',
+        'USER': DB_USER,
+        'PASSWORD': DB_PASSWORD,
+        'HOST': '',
+        'PORT': '',
     },
 }
 
@@ -214,6 +213,12 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',
     ],
+
+    # Paginacion de resultados
+    'DEFAULT_PAGINATION_CLASS':
+        'rest_framework.pagination.PageNumberPagination',
+
+    'PAGE_SIZE': 10,
 }
 
 
@@ -231,7 +236,11 @@ CORS_ALLOW_CREDENTIALS = True
 
 CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
 
-# Configuración de cookie HttpOnly
+
+# =====================================================
+# CONFIGURACION DE COOKIE HTTPONLY
+# =====================================================
+
 AUTH_COOKIE = {
     "NAME": "auth_token",
     "MAX_AGE": 60 * 60 * 8,
