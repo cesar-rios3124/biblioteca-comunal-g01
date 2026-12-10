@@ -1,0 +1,611 @@
+{
+    "info": {
+        "_postman_id": "387668d9-fef8-4038-bd3d-8499eee829a4",
+        "name": "Biblioteca Comunal - API REST",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+        "description": ""
+    },
+    "item": [
+        {
+            "name": "01 - Autenticación",
+            "item": [
+                {
+                    "name": "Obtener CSRF",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "http://127.0.0.1:8000/api/auth/csrf/",
+                            "path": [
+                                "api",
+                                "auth",
+                                "csrf"
+                            ],
+                            "protocol": "http",
+                            "host": [
+                                "127",
+                                "0",
+                                "0",
+                                "1"
+                            ],
+                            "port": "8000"
+                        }
+                    }
+                },
+                {
+                    "name": "Iniciar sesión",
+                    "request": {
+                        "method": "POST",
+                        "url": {
+                            "raw": "http://127.0.0.1:8000/api/auth/login/",
+                            "path": [
+                                "api",
+                                "auth",
+                                "login"
+                            ],
+                            "protocol": "http",
+                            "host": [
+                                "127",
+                                "0",
+                                "0",
+                                "1"
+                            ],
+                            "port": "8000"
+                        },
+                        "header": [
+                            {
+                                "key": "X-CSRFToken",
+                                "value": "LPcV7GZ1JE2ixH9tCBz6ElkmHXPdqq3U7VTGdXkdGezaxJPeetRwBDLYC77iAbVB"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            },
+                            "raw": "{\n  \"username\": \"asistente\",\n  \"password\": \"Biblio2026!\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Verificar sesión",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "http://127.0.0.1:8000/api/auth/me/",
+                            "path": [
+                                "api",
+                                "auth",
+                                "me"
+                            ],
+                            "protocol": "http",
+                            "host": [
+                                "127",
+                                "0",
+                                "0",
+                                "1"
+                            ],
+                            "port": "8000"
+                        }
+                    }
+                },
+                {
+                    "name": "Cerrar sesión",
+                    "request": {
+                        "method": "POST",
+                        "url": {
+                            "raw": "http://127.0.0.1:8000/api/auth/logout/",
+                            "path": [
+                                "api",
+                                "auth",
+                                "logout"
+                            ],
+                            "protocol": "http",
+                            "host": [
+                                "127",
+                                "0",
+                                "0",
+                                "1"
+                            ],
+                            "port": "8000"
+                        },
+                        "header": [
+                            {
+                                "key": "X-CSRFToken",
+                                "value": "2UFzcsPYB0SSNhH9P3Aueeu02izfkWipo0mkiJaayApKNjnUrVSUbwVCXsRkuHa6"
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "02 - Socios",
+            "item": [
+                {
+                    "name": "Listar socios",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "http://127.0.0.1:8000/api/socios/",
+                            "path": [
+                                "api",
+                                "socios"
+                            ],
+                            "protocol": "http",
+                            "host": [
+                                "127",
+                                "0",
+                                "0",
+                                "1"
+                            ],
+                            "port": "8000"
+                        }
+                    }
+                },
+                {
+                    "name": "Buscar socios",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "http://127.0.0.1:8000/api/socios/?page_size=2",
+                            "query": [
+                                {
+                                    "key": "page_size",
+                                    "value": "2"
+                                }
+                            ],
+                            "variable": [],
+                            "path": [
+                                "api",
+                                "socios"
+                            ],
+                            "protocol": "http",
+                            "host": [
+                                "127",
+                                "0",
+                                "0",
+                                "1"
+                            ],
+                            "port": "8000"
+                        }
+                    }
+                },
+                {
+                    "name": "Obtener detalle de socio",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "http://127.0.0.1:8000/api/socios/1/",
+                            "path": [
+                                "api",
+                                "socios",
+                                "1"
+                            ],
+                            "protocol": "http",
+                            "host": [
+                                "127",
+                                "0",
+                                "0",
+                                "1"
+                            ],
+                            "port": "8000"
+                        }
+                    }
+                },
+                {
+                    "name": "Registrar socio",
+                    "request": {
+                        "method": "POST",
+                        "url": {
+                            "raw": "http://127.0.0.1:8000/api/socios/",
+                            "path": [
+                                "api",
+                                "socios"
+                            ],
+                            "protocol": "http",
+                            "host": [
+                                "127",
+                                "0",
+                                "0",
+                                "1"
+                            ],
+                            "port": "8000"
+                        },
+                        "header": [
+                            {
+                                "key": "X-CSRFToken",
+                                "value": "2UFzcsPYB0SSNhH9P3Aueeu02izfkWipo0mkiJaayApKNjnUrVSUbwVCXsRkuHa6"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            },
+                            "raw": "{\n  \"rut\": \"12.345.678-5\",\n  \"nombre\": \"Pedro González\",\n  \"email\": \"pedro.gonzalez@example.com\",\n  \"telefono\": \"+56912345678\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Actualizar socio",
+                    "request": {
+                        "method": "PUT",
+                        "url": {
+                            "raw": "http://127.0.0.1:8000/api/socios/14/",
+                            "path": [
+                                "api",
+                                "socios",
+                                "14"
+                            ],
+                            "protocol": "http",
+                            "host": [
+                                "127",
+                                "0",
+                                "0",
+                                "1"
+                            ],
+                            "port": "8000"
+                        },
+                        "header": [
+                            {
+                                "key": "X-CSRFToken",
+                                "value": "2UFzcsPYB0SSNhH9P3Aueeu02izfkWipo0mkiJaayApKNjnUrVSUbwVCXsRkuHa6"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            },
+                            "raw": "{\n  \"rut\": \"12.345.678-5\",\n  \"nombre\": \"Pedro González Actualizado\",\n  \"email\": \"pedro.actualizado@example.com\",\n  \"telefono\": \"+56912345678\",\n  \"activo\": true\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Eliminar socio",
+                    "request": {
+                        "method": "DELETE",
+                        "url": {
+                            "raw": "http://127.0.0.1:8000/api/socios/14/",
+                            "path": [
+                                "api",
+                                "socios",
+                                "14"
+                            ],
+                            "protocol": "http",
+                            "host": [
+                                "127",
+                                "0",
+                                "0",
+                                "1"
+                            ],
+                            "port": "8000"
+                        },
+                        "header": [
+                            {
+                                "key": "X-CSRFToken",
+                                "value": "2UFzcsPYB0SSNhH9P3Aueeu02izfkWipo0mkiJaayApKNjnUrVSUbwVCXsRkuHa6"
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "03 - Géneros",
+            "item": [
+                {
+                    "name": "Listar géneros",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "http://127.0.0.1:8000/api/generos/?page_size=2",
+                            "query": [
+                                {
+                                    "key": "page_size",
+                                    "value": "2"
+                                }
+                            ],
+                            "variable": [],
+                            "path": [
+                                "api",
+                                "generos"
+                            ],
+                            "protocol": "http",
+                            "host": [
+                                "127",
+                                "0",
+                                "0",
+                                "1"
+                            ],
+                            "port": "8000"
+                        }
+                    }
+                },
+                {
+                    "name": "Obtener detalle de género",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "http://127.0.0.1:8000/api/generos/1/",
+                            "path": [
+                                "api",
+                                "generos",
+                                "1"
+                            ],
+                            "protocol": "http",
+                            "host": [
+                                "127",
+                                "0",
+                                "0",
+                                "1"
+                            ],
+                            "port": "8000"
+                        }
+                    }
+                },
+                {
+                    "name": "Registrar género",
+                    "request": {
+                        "method": "POST",
+                        "url": {
+                            "raw": "http://127.0.0.1:8000/api/generos/",
+                            "path": [
+                                "api",
+                                "generos"
+                            ],
+                            "protocol": "http",
+                            "host": [
+                                "127",
+                                "0",
+                                "0",
+                                "1"
+                            ],
+                            "port": "8000"
+                        },
+                        "header": [
+                            {
+                                "key": "X-CSRFToken",
+                                "value": "2UFzcsPYB0SSNhH9P3Aueeu02izfkWipo0mkiJaayApKNjnUrVSUbwVCXsRkuHa6"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            },
+                            "raw": "{\n  \"nombre\": \"Ciencia ficción\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Actualizar género",
+                    "request": {
+                        "method": "PUT",
+                        "url": {
+                            "raw": "http://127.0.0.1:8000/api/generos/10/",
+                            "path": [
+                                "api",
+                                "generos",
+                                "10"
+                            ],
+                            "protocol": "http",
+                            "host": [
+                                "127",
+                                "0",
+                                "0",
+                                "1"
+                            ],
+                            "port": "8000"
+                        },
+                        "header": [
+                            {
+                                "key": "X-CSRFToken",
+                                "value": "2UFzcsPYB0SSNhH9P3Aueeu02izfkWipo0mkiJaayApKNjnUrVSUbwVCXsRkuHa6"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            },
+                            "raw": "{\n  \"nombre\": \"Ciencia ficción y fantasía\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Eliminar género",
+                    "request": {
+                        "method": "DELETE",
+                        "url": {
+                            "raw": "http://127.0.0.1:8000/api/generos/10/",
+                            "path": [
+                                "api",
+                                "generos",
+                                "10"
+                            ],
+                            "protocol": "http",
+                            "host": [
+                                "127",
+                                "0",
+                                "0",
+                                "1"
+                            ],
+                            "port": "8000"
+                        },
+                        "header": [
+                            {
+                                "key": "X-CSRFToken",
+                                "value": "2UFzcsPYB0SSNhH9P3Aueeu02izfkWipo0mkiJaayApKNjnUrVSUbwVCXsRkuHa6"
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "04 - Libros.",
+            "item": [
+                {
+                    "name": "Listar libros",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "http://127.0.0.1:8000/api/libros/",
+                            "path": [
+                                "api",
+                                "libros"
+                            ],
+                            "protocol": "http",
+                            "host": [
+                                "127",
+                                "0",
+                                "0",
+                                "1"
+                            ],
+                            "port": "8000"
+                        }
+                    }
+                },
+                {
+                    "name": "Buscar libros",
+                    "request": {
+                        "method": "POST",
+                        "url": {
+                            "raw": "http://127.0.0.1:8000/api/libros/",
+                            "path": [
+                                "api",
+                                "libros"
+                            ],
+                            "protocol": "http",
+                            "host": [
+                                "127",
+                                "0",
+                                "0",
+                                "1"
+                            ],
+                            "port": "8000"
+                        },
+                        "header": [
+                            {
+                                "key": "X-CSRFToken",
+                                "value": "2UFzcsPYB0SSNhH9P3Aueeu02izfkWipo0mkiJaayApKNjnUrVSUbwVCXsRkuHa6"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            },
+                            "raw": "{\n  \"isbn\": \"9789561111111\",\n  \"titulo\": \"Libro de prueba API actualizado\",\n  \"autor\": \"Autor de prueba\",\n  \"anio\": 2026,\n  \"id_genero\": 1,\n  \"ejemplares_disponibles\": 3\n}"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "05  - Préstamos",
+            "item": [
+                {
+                    "name": "Registrar préstamo",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "http://127.0.0.1:8000/api/prestamos/?page=2",
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "2"
+                                }
+                            ],
+                            "variable": [],
+                            "path": [
+                                "api",
+                                "prestamos"
+                            ],
+                            "protocol": "http",
+                            "host": [
+                                "127",
+                                "0",
+                                "0",
+                                "1"
+                            ],
+                            "port": "8000"
+                        },
+                        "header": [
+                            {
+                                "key": "X-CSRFToken",
+                                "value": "LPcV7GZ1JE2ixH9tCBz6ElkmHXPdqq3U7VTGdXkdGezaxJPeetRwBDLYC77iAbVB"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            },
+                            "raw": "{\n  \"id_socio\": 3,\n  \"detalles\": [\n    {\n      \"id_libro\": 2,\n      \"cantidad\": 1\n    }\n  ]\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Reporte libros más prestados",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "http://127.0.0.1:8000/api/reportes/libros-mas-prestados/",
+                            "path": [
+                                "api",
+                                "reportes",
+                                "libros-mas-prestados"
+                            ],
+                            "protocol": "http",
+                            "host": [
+                                "127",
+                                "0",
+                                "0",
+                                "1"
+                            ],
+                            "port": "8000"
+                        }
+                    }
+                },
+                {
+                    "name": "Reporte préstamos atrasados",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "http://127.0.0.1:8000/api/reportes/prestamos-atrasados/",
+                            "path": [
+                                "api",
+                                "reportes",
+                                "prestamos-atrasados"
+                            ],
+                            "protocol": "http",
+                            "host": [
+                                "127",
+                                "0",
+                                "0",
+                                "1"
+                            ],
+                            "port": "8000"
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

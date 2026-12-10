@@ -3,6 +3,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.pagination import PageNumberPagination
 
 from biblioteca.adaptadores.permisos import puede_administrar_libros
 
@@ -26,31 +27,79 @@ from biblioteca.application.exceptions import (
 )
 
 
+class SocioPagination(PageNumberPagination):
+    page_size = 10
+    page_size_query_param = "page_size"
+    max_page_size = 100
+
+
+def respuesta_error(mensaje, codigo, campo=None):
+    respuesta = {"mensaje": mensaje}
+
+    if campo is not None:
+        respuesta["campo"] = campo
+
+    return Response(respuesta, status=codigo)
+
+
+def convertir_filtro_activo(valor):
+    if valor is None or valor == "":
+        return None
+
+    valor = valor.lower().strip()
+
+    if valor in ["true", "1", "activo"]:
+        return True
+
+    if valor in ["false", "0", "inactivo"]:
+        return False
+
+    return "invalido"
+
+
 @api_view(["GET", "POST"])
 @permission_classes([IsAuthenticated])
 def socios(request):
     repositorio = SocioRepositoryOracle()
 
     if request.method == "GET":
-        resultado = ListarSocios(repositorio).ejecutar()
-
-        return Response(
-            SocioSalidaSerializer(resultado, many=True).data,
-            status=status.HTTP_200_OK,
+        busqueda = request.query_params.get("search")
+        activo = convertir_filtro_activo(
+            request.query_params.get("activo")
         )
 
+        if activo == "invalido":
+            return respuesta_error(
+                "El filtro activo debe ser true, false, 1 o 0.",
+                status.HTTP_400_BAD_REQUEST,
+                "activo",
+            )
+
+        resultado = ListarSocios(repositorio).ejecutar(
+            busqueda=busqueda,
+            activo=activo,
+        )
+
+        paginador = SocioPagination()
+        pagina = paginador.paginate_queryset(resultado, request)
+
+        serializer = SocioSalidaSerializer(pagina, many=True)
+
+        return paginador.get_paginated_response(serializer.data)
+
     if not puede_administrar_libros(request.user):
-        return Response(
-            {"error": "No tienes permisos para realizar esta acción."},
-            status=status.HTTP_403_FORBIDDEN,
+        return respuesta_error(
+            "No tienes permisos para realizar esta acción.",
+            status.HTTP_403_FORBIDDEN,
         )
 
     serializer = SocioEntradaSerializer(data=request.data)
 
     if not serializer.is_valid():
-        return Response(
+        return respuesta_error(
+            "Los datos enviados no son válidos.",
+            status.HTTP_400_BAD_REQUEST,
             serializer.errors,
-            status=status.HTTP_400_BAD_REQUEST,
         )
 
     datos = serializer.validated_data.copy()
@@ -65,9 +114,10 @@ def socios(request):
         )
 
     except RutDuplicadoError as error:
-        return Response(
-            {"error": str(error)},
-            status=status.HTTP_409_CONFLICT,
+        return respuesta_error(
+            str(error),
+            status.HTTP_409_CONFLICT,
+            "rut",
         )
 
 
@@ -80,9 +130,9 @@ def socio_detalle(request, id_socio):
         socio = repositorio.obtener_por_id(id_socio)
 
         if socio is None:
-            return Response(
-                {"error": "Socio no encontrado."},
-                status=status.HTTP_404_NOT_FOUND,
+            return respuesta_error(
+                "Socio no encontrado.",
+                status.HTTP_404_NOT_FOUND,
             )
 
         return Response(
@@ -91,18 +141,19 @@ def socio_detalle(request, id_socio):
         )
 
     if not puede_administrar_libros(request.user):
-        return Response(
-            {"error": "No tienes permisos para realizar esta acción."},
-            status=status.HTTP_403_FORBIDDEN,
+        return respuesta_error(
+            "No tienes permisos para realizar esta acción.",
+            status.HTTP_403_FORBIDDEN,
         )
 
     if request.method == "PUT":
         serializer = SocioEntradaSerializer(data=request.data)
 
         if not serializer.is_valid():
-            return Response(
+            return respuesta_error(
+                "Los datos enviados no son válidos.",
+                status.HTTP_400_BAD_REQUEST,
                 serializer.errors,
-                status=status.HTTP_400_BAD_REQUEST,
             )
 
         datos = serializer.validated_data.copy()
@@ -115,9 +166,9 @@ def socio_detalle(request, id_socio):
             )
 
             if resultado is None:
-                return Response(
-                    {"error": "No se pudo actualizar el socio."},
-                    status=status.HTTP_404_NOT_FOUND,
+                return respuesta_error(
+                    "No se encontró el socio para actualizar.",
+                    status.HTTP_404_NOT_FOUND,
                 )
 
             return Response(
@@ -126,15 +177,16 @@ def socio_detalle(request, id_socio):
             )
 
         except SocioNoEncontradoError as error:
-            return Response(
-                {"error": str(error)},
-                status=status.HTTP_404_NOT_FOUND,
+            return respuesta_error(
+                str(error),
+                status.HTTP_404_NOT_FOUND,
             )
 
         except RutDuplicadoError as error:
-            return Response(
-                {"error": str(error)},
-                status=status.HTTP_409_CONFLICT,
+            return respuesta_error(
+                str(error),
+                status.HTTP_409_CONFLICT,
+                "rut",
             )
 
     try:
@@ -143,13 +195,13 @@ def socio_detalle(request, id_socio):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     except SocioNoEncontradoError as error:
-        return Response(
-            {"error": str(error)},
-            status=status.HTTP_404_NOT_FOUND,
+        return respuesta_error(
+            str(error),
+            status.HTTP_404_NOT_FOUND,
         )
 
     except ValueError as error:
-        return Response(
-            {"error": str(error)},
-            status=status.HTTP_409_CONFLICT,
+        return respuesta_error(
+            str(error),
+            status.HTTP_409_CONFLICT,
         )

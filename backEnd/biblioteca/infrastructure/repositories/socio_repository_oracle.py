@@ -30,7 +30,9 @@ class SocioRepositoryOracle(SocioRepository):
             )
 
             valor_id = id_socio.getvalue()
-            socio.id_socio = valor_id[0] if isinstance(valor_id, list) else valor_id
+            socio.id_socio = (
+                valor_id[0] if isinstance(valor_id, list) else valor_id
+            )
 
         return socio
 
@@ -82,15 +84,48 @@ class SocioRepositoryOracle(SocioRepository):
             id_socio=fila[0],
         )
 
-    def listar(self):
+    def listar(
+        self,
+        busqueda: str = None,
+        activo: bool = None,
+    ) -> list[Socio]:
+
+        consulta = """
+            SELECT ID_SOCIO, RUT, NOMBRE, EMAIL, TELEFONO, ACTIVO
+            FROM SOCIOS
+        """
+
+        condiciones = []
+        parametros = []
+
+        if busqueda and busqueda.strip():
+            termino = busqueda.strip()
+
+            condiciones.append("""
+                (
+                    UPPER(RUT) LIKE UPPER(%s)
+                    OR UPPER(NOMBRE) LIKE UPPER(%s)
+                    OR UPPER(EMAIL) LIKE UPPER(%s)
+                )
+            """)
+
+            parametros.extend([
+                f"%{termino}%",
+                f"%{termino}%",
+                f"%{termino}%",
+            ])
+
+        if activo is not None:
+            condiciones.append("ACTIVO = %s")
+            parametros.append(1 if activo else 0)
+
+        if condiciones:
+            consulta += " WHERE " + " AND ".join(condiciones)
+
+        consulta += " ORDER BY ID_SOCIO"
+
         with connections["negocio"].cursor() as cursor:
-            cursor.execute(
-                """
-                SELECT ID_SOCIO, RUT, NOMBRE, EMAIL, TELEFONO, ACTIVO
-                FROM SOCIOS
-                ORDER BY ID_SOCIO
-                """
-            )
+            cursor.execute(consulta, parametros)
             filas = cursor.fetchall()
 
         return [

@@ -12,7 +12,7 @@ Sistema de gestión de préstamos de libros para una biblioteca comunal. Permite
 
 ### Integrantes
 
-- Ilse Gonzáles
+- Ilse González
 - Abraham Silva
 - Cesar Rios
 
@@ -24,6 +24,7 @@ Sistema de gestión de préstamos de libros para una biblioteca comunal. Permite
 - Oracle Database 26ai (FreeSQL)
 - React + Vite
 - Git
+- Thunder Client / Postman para pruebas de API
 
 ## Entidades del sistema
 
@@ -41,17 +42,57 @@ Sistema de gestión de préstamos de libros para una biblioteca comunal. Permite
 
 ## Roles del sistema
 
-- **Bibliotecario:** acceso a las operaciones de gestión de la biblioteca.
+- **Bibliotecario:** puede realizar las operaciones de gestión de la biblioteca.
 - **Asistente:** registra préstamos y devoluciones, pero no puede editar ni eliminar libros.
 
 ## Reportes
 
+El sistema dispone de los siguientes reportes:
+
 - Reporte de los 5 libros más prestados.
 - Reporte de préstamos atrasados.
 
+## API REST
+
+El backend utiliza Django REST Framework para exponer servicios mediante endpoints HTTP y respuestas en formato JSON.
+
+Entre las funcionalidades implementadas se encuentran:
+
+- Autenticación y verificación de sesión.
+- Gestión de socios.
+- Gestión de géneros.
+- Gestión de libros.
+- Registro y consulta de préstamos.
+- Consulta de detalles de préstamos.
+- Registro de devoluciones.
+- Búsqueda, filtros y paginación en el listado de préstamos.
+- Reportes de libros más prestados y préstamos atrasados.
+- Control de permisos según el rol del usuario.
+
+### Códigos HTTP utilizados
+
+| Código | Descripción |
+|---|---|
+| 200 | Solicitud procesada correctamente. |
+| 201 | Recurso creado correctamente. |
+| 400 | Datos de entrada incorrectos. |
+| 401 | Usuario no autenticado. |
+| 403 | Usuario sin permisos suficientes. |
+| 404 | Recurso no encontrado. |
+| 409 | Conflicto con una regla de negocio. |
+| 500 | Error interno del servidor. |
+
+### Colección de pruebas
+
+La colección de solicitudes de la API se encuentra en:
+
+`backEnd/docs/biblioteca_comunal_api.json`
+
+Puede importarse en Thunder Client o Postman para ejecutar las solicitudes y comprobar el funcionamiento de los endpoints.
+
 ## Responsabilidades del grupo
 
-- **Ilse Gonzáles:** socios y géneros.
+- **Ilse González:** socios y géneros.
 - **Abraham Silva:** libros.
 - **Cesar Rios:** préstamos y detalle de préstamo.
 
@@ -68,6 +109,12 @@ Biblioteca comunal/
 │   └── requirements.txt
 ├── frontend/
 ├── docs/
+│   ├── biblioteca_comunal_api.json
+│   ├── bitacora.md
+│   ├── diccionario_datos.md
+│   ├── modelo_entidad_relacion.md
+│   ├── modelo_entidad_relacion.png
+│   └── reparto_grupo.md
 ├── evidencia/
 ├── .gitignore
 └── README.md
@@ -81,10 +128,10 @@ Cada integrante configura su propio esquema y sus credenciales en un archivo `.e
 
 **Importante:** el archivo `.env` contiene información privada y no debe subirse al repositorio. Se debe utilizar `.env.example` como referencia para configurar las variables.
 
-
 ## Instalación y ejecución del backend
 
 ### Requisitos
+
 - Python 3.12 o superior
 - Git
 - Visual Studio Code
@@ -141,7 +188,7 @@ El backend estará disponible en `http://127.0.0.1:8000/`.
 |---|---|
 | cesar | Superusuario |
 | bibliotecario | Bibliotecario |
-| administrador_biblioteca | Administrador de biblioteca |
+| asistente | Asistente |
 
 Las contraseñas se mantienen fuera del repositorio.
 
@@ -149,7 +196,18 @@ Las contraseñas se mantienen fuera del repositorio.
 
 Los scripts de creación de tablas y datos de ejemplo se encuentran en `backEnd/sql/`.
 
+## Documentación adicional
+
+Los documentos complementarios del proyecto se encuentran en la carpeta `docs/`:
+
+- **Bitácora:** registro semanal de actividades realizadas por cada integrante.
+- **Diccionario de datos:** descripción de las entidades y sus atributos.
+- **Modelo entidad-relación:** representación de las relaciones entre las entidades.
+- **Reparto del grupo:** distribución de responsabilidades.
+- **Colección API REST:** solicitudes para probar los servicios del backend.
 
 ## Estado del proyecto
 
-El backend se encuentra en etapa de revisión y pruebas. Se han implementado las operaciones de gestión de socios, géneros, libros, préstamos y detalles de préstamo, junto con las reglas de negocio, permisos por roles y reportes.
+El backend cuenta con operaciones de gestión de socios, géneros, libros, préstamos y detalles de préstamo. También incorpora reglas de negocio, autenticación, permisos por roles, búsqueda, filtros, paginación y reportes.
+
+Las funcionalidades se encuentran en etapa de revisión y pruebas mediante Thunder Client.

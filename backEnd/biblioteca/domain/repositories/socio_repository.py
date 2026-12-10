@@ -25,7 +25,11 @@ class SocioRepository(ABC):
         pass
 
     @abstractmethod
-    def listar(self) -> list[Socio]:
+    def listar(
+        self,
+        busqueda: str = None,
+        activo: bool = None,
+    ) -> list[Socio]:
         pass
 
     @abstractmethod

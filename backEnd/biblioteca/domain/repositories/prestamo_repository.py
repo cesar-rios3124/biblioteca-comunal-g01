@@ -21,7 +21,11 @@ class PrestamoRepository(ABC):
         pass
 
     @abstractmethod
-    def listar(self) -> list[Prestamo]:
+    def listar(
+        self,
+        busqueda: Optional[str] = None,
+        estado: Optional[str] = None,
+    ) -> list[Prestamo]:
         pass
 
     @abstractmethod

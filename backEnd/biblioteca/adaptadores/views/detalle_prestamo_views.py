@@ -20,7 +20,8 @@ from biblioteca.infrastructure.repositories.libro_repository_oracle import (
 )
 
 from biblioteca.adaptadores.serializers.detalle_prestamo_serializer import (
-    DetallePrestamoSerializer,
+    DetallePrestamoEntradaSerializer,
+    DetallePrestamoSalidaSerializer,
 )
 
 from biblioteca.application.use_cases.crear_detalle_prestamo import (
@@ -46,6 +47,15 @@ from biblioteca.application.exceptions import (
 )
 
 
+def respuesta_error(mensaje, codigo, campo=None):
+    respuesta = {"mensaje": mensaje}
+
+    if campo:
+        respuesta["campo"] = campo
+
+    return Response(respuesta, status=codigo)
+
+
 @api_view(["GET", "POST"])
 @permission_classes([IsAuthenticated])
 def detalles_prestamo(request, id_prestamo):
@@ -53,27 +63,40 @@ def detalles_prestamo(request, id_prestamo):
     detalle_repo = DetallePrestamoRepositoryOracle()
     libro_repo = LibroRepositoryOracle()
 
+    prestamo = prestamo_repo.obtener_por_id(id_prestamo)
+
+    if prestamo is None:
+        return respuesta_error(
+            "El préstamo no existe.",
+            status.HTTP_404_NOT_FOUND,
+        )
+
     if request.method == "GET":
         resultado = ListarDetallesPrestamo(
             detalle_repo
         ).ejecutar(id_prestamo)
 
         return Response(
-            DetallePrestamoSerializer(resultado, many=True).data
+            DetallePrestamoSalidaSerializer(
+                resultado,
+                many=True,
+            ).data,
+            status=status.HTTP_200_OK,
         )
 
     if not puede_gestionar_prestamos(request.user):
-        return Response(
-            {"error": "No tienes permisos para realizar esta acción."},
-            status=status.HTTP_403_FORBIDDEN,
+        return respuesta_error(
+            "No tienes permisos para realizar esta acción.",
+            status.HTTP_403_FORBIDDEN,
         )
 
-    serializer = DetallePrestamoSerializer(data=request.data)
+    serializer = DetallePrestamoEntradaSerializer(data=request.data)
 
     if not serializer.is_valid():
-        return Response(
+        return respuesta_error(
+            "Los datos enviados no son válidos.",
+            status.HTTP_400_BAD_REQUEST,
             serializer.errors,
-            status=status.HTTP_400_BAD_REQUEST,
         )
 
     datos = serializer.validated_data
@@ -90,32 +113,22 @@ def detalles_prestamo(request, id_prestamo):
         )
 
         return Response(
-            DetallePrestamoSerializer(resultado).data,
+            DetallePrestamoSalidaSerializer(resultado).data,
             status=status.HTTP_201_CREATED,
         )
 
-    except PrestamoNoEncontradoError as error:
-        return Response(
-            {"error": str(error)},
-            status=status.HTTP_404_NOT_FOUND,
-        )
-
-    except LibroNoEncontradoError as error:
-        return Response(
-            {"error": str(error)},
-            status=status.HTTP_404_NOT_FOUND,
-        )
+    except (PrestamoNoEncontradoError, LibroNoEncontradoError) as error:
+        return respuesta_error(str(error), status.HTTP_404_NOT_FOUND)
 
     except (
         EstadoPrestamoInvalidoError,
         EjemplaresInsuficientesError,
         LimiteLibrosExcedidoError,
-        ValueError,
     ) as error:
-        return Response(
-            {"error": str(error)},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
+        return respuesta_error(str(error), status.HTTP_409_CONFLICT)
+
+    except ValueError as error:
+        return respuesta_error(str(error), status.HTTP_400_BAD_REQUEST)
 
 
 @api_view(["PUT", "DELETE"])
@@ -126,18 +139,19 @@ def detalle_prestamo(request, id_prestamo, id_libro):
     libro_repo = LibroRepositoryOracle()
 
     if not puede_administrar_libros(request.user):
-        return Response(
-            {"error": "No tienes permisos para realizar esta acción."},
-            status=status.HTTP_403_FORBIDDEN,
+        return respuesta_error(
+            "No tienes permisos para realizar esta acción.",
+            status.HTTP_403_FORBIDDEN,
         )
 
     if request.method == "PUT":
-        serializer = DetallePrestamoSerializer(data=request.data)
+        serializer = DetallePrestamoEntradaSerializer(data=request.data)
 
         if not serializer.is_valid():
-            return Response(
+            return respuesta_error(
+                "Los datos enviados no son válidos.",
+                status.HTTP_400_BAD_REQUEST,
                 serializer.errors,
-                status=status.HTTP_400_BAD_REQUEST,
             )
 
         cantidad = serializer.validated_data["cantidad"]
@@ -153,28 +167,27 @@ def detalle_prestamo(request, id_prestamo, id_libro):
                 nueva_cantidad=cantidad,
             )
 
-            return Response(DetallePrestamoSerializer(resultado).data)
+            return Response(
+                DetallePrestamoSalidaSerializer(resultado).data,
+                status=status.HTTP_200_OK,
+            )
 
         except (
             PrestamoNoEncontradoError,
             LibroNoEncontradoError,
             DetallePrestamoNoEncontradoError,
         ) as error:
-            return Response(
-                {"error": str(error)},
-                status=status.HTTP_404_NOT_FOUND,
-            )
+            return respuesta_error(str(error), status.HTTP_404_NOT_FOUND)
 
         except (
             EstadoPrestamoInvalidoError,
             EjemplaresInsuficientesError,
             LimiteLibrosExcedidoError,
-            ValueError,
         ) as error:
-            return Response(
-                {"error": str(error)},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+            return respuesta_error(str(error), status.HTTP_409_CONFLICT)
+
+        except ValueError as error:
+            return respuesta_error(str(error), status.HTTP_400_BAD_REQUEST)
 
     try:
         EliminarDetallePrestamo(
@@ -190,13 +203,7 @@ def detalle_prestamo(request, id_prestamo, id_libro):
         LibroNoEncontradoError,
         DetallePrestamoNoEncontradoError,
     ) as error:
-        return Response(
-            {"error": str(error)},
-            status=status.HTTP_404_NOT_FOUND,
-        )
+        return respuesta_error(str(error), status.HTTP_404_NOT_FOUND)
 
     except EstadoPrestamoInvalidoError as error:
-        return Response(
-            {"error": str(error)},
-            status=status.HTTP_409_CONFLICT,
-        )
+        return respuesta_error(str(error), status.HTTP_409_CONFLICT)

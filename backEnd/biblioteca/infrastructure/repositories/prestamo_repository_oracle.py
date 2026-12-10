@@ -67,21 +67,55 @@ class PrestamoRepositoryOracle(PrestamoRepository):
             estado=fila[4],
         )
 
-    def listar(self):
-        with connections["negocio"].cursor() as cursor:
-            cursor.execute(
-                """
-                SELECT
-                    ID_PRESTAMO,
-                    ID_SOCIO,
-                    FECHA_PRESTAMO,
-                    FECHA_DEVOLUCION_ESPERADA,
-                    ESTADO
-                FROM PRESTAMOS
-                ORDER BY ID_PRESTAMO
-                """
-            )
+    def listar(
+        self,
+        busqueda: str = None,
+        estado: str = None,
+    ) -> list[Prestamo]:
 
+        consulta = """
+            SELECT
+                P.ID_PRESTAMO,
+                P.ID_SOCIO,
+                P.FECHA_PRESTAMO,
+                P.FECHA_DEVOLUCION_ESPERADA,
+                P.ESTADO
+            FROM PRESTAMOS P
+            INNER JOIN SOCIOS S
+                ON S.ID_SOCIO = P.ID_SOCIO
+        """
+
+        condiciones = []
+        parametros = []
+
+        if busqueda and busqueda.strip():
+            termino = busqueda.strip()
+
+            condiciones.append("""
+                (
+                    TO_CHAR(P.ID_PRESTAMO) LIKE %s
+                    OR UPPER(S.RUT) LIKE UPPER(%s)
+                    OR UPPER(S.NOMBRE) LIKE UPPER(%s)
+                )
+            """)
+
+            parametros.extend([
+                f"%{termino}%",
+                f"%{termino}%",
+                f"%{termino}%",
+            ])
+
+        if estado:
+            condiciones.append("LOWER(P.ESTADO) = LOWER(%s)")
+            parametros.append(estado.strip())
+
+        if condiciones:
+            consulta += " WHERE " + " AND ".join(condiciones)
+
+        consulta += " ORDER BY P.ID_PRESTAMO DESC"
+
+        with connections["negocio"].cursor() as cursor:
+            cursor.execute(consulta, parametros)
             filas = cursor.fetchall()
 
         return [
