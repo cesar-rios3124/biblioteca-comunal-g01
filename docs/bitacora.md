@@ -10,7 +10,7 @@
 - **Problema encontrado y solución:** Pendiente de confirmar.
 - **Uso de IA:** No confirmado. Completar únicamente si utilizó IA, indicando qué consultó y qué cambios o verificaciones realizó.
 - **Qué hará la semana siguiente:** Pendiente de confirmar.
-- **Commits relacionados:** Pendiente de revisar.
+- **Commits relacionados:** Pendiente de agregar el hash real del commit.
 
 ### Abraham Silva
 - **Qué hizo:** Pendiente de completar por el integrante.
@@ -18,7 +18,7 @@
 - **Problema encontrado y solución:** Pendiente de confirmar.
 - **Uso de IA:** No confirmado. Completar únicamente si utilizó IA, indicando qué consultó y qué cambios o verificaciones realizó.
 - **Qué hará la semana siguiente:** Pendiente de confirmar.
-- **Commits relacionados:** Pendiente de revisar.
+- **Commits relacionados:** Pendiente de agregar el hash real del commit.
 
 ### Cesar Rios
 - **Qué hizo:** Revisión guiada del enunciado del proyecto G01, propuesta y aprobación del modelo entidad-relación y del diccionario de datos. Verificación inicial de Python y de las cuentas de Oracle FreeSQL. Instalación y comprobación de Git.
@@ -111,7 +111,33 @@
   - `9abf64f` — `semana 4 incompleto`
   - `95db9aa` — `Semana 4: eliminar archivos accidentales`
 
-## Semanas 5 a 7
+## Semana 5 — API RESTful, pruebas y documentación
+
+### Ilse Gonzáles
+- **Qué hizo:** Pendiente de confirmar por la integrante.
+- **Archivos modificados:** Pendiente de confirmar.
+- **Problema encontrado y solución:** Pendiente de confirmar.
+- **Uso de IA:** Pendiente de confirmar.
+- **Qué hará la semana siguiente:** Pendiente de confirmar.
+- **Commits relacionados:** Pendiente de revisar.
+
+### Abraham Silva
+- **Qué hizo:** Pendiente de confirmar por el integrante.
+- **Archivos modificados:** Pendiente de confirmar.
+- **Problema encontrado y solución:** Pendiente de confirmar.
+- **Uso de IA:** Pendiente de confirmar.
+- **Qué hará la semana siguiente:** Pendiente de confirmar.
+- **Commits relacionados:** Pendiente de revisar.
+
+### Cesar Rios
+- **Qué hizo:** Continuó con la revisión e integración del backend. Ajustó permisos por roles, serializers y vistas relacionadas con socios, libros y préstamos. Revisó las funcionalidades de búsqueda, filtros y paginación. Realizó pruebas de registro de préstamos, devoluciones y reportes mediante Thunder Client. Actualizó el README y exportó la colección de solicitudes de la API REST.
+- **Archivos modificados:** `README.md`; `backEnd/biblioteca/adaptadores/permisos.py`; serializers de detalle de préstamo, libro y préstamo; vistas de detalle de préstamo, libro, préstamo y socio; casos de uso para listar préstamos y socios; interfaces y repositorios Oracle de préstamos y socios. Se agregó `docs/biblioteca_comunal_api.json`.
+- **Problema encontrado y solución:** Se revisaron los permisos para que las operaciones disponibles correspondieran a los roles definidos. También se verificaron las respuestas de los endpoints mediante Thunder Client y se corrigieron aspectos de la documentación.
+- **Uso de IA:** Se utilizó asistencia de IA para revisar código, orientar ajustes de permisos y serializers, preparar documentación y apoyar las pruebas de la API. Los resultados se verificaron durante la ejecución del proyecto.
+- **Qué hará la semana siguiente:** Continuar con las verificaciones pendientes, revisar los requisitos de la evaluación y preparar el frontend React + Vite.
+- **Commits relacionados:** Pendiente de realizar y registrar el commit de la Semana 5.
+
+## Semanas 6 y 7
 
 Agregar una entrada por semana y por integrante cuando se realicen las actividades correspondientes.
 
