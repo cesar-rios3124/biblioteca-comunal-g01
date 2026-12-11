@@ -1,6 +1,6 @@
 {
     "info": {
-        "_postman_id": "387668d9-fef8-4038-bd3d-8499eee829a4",
+        "_postman_id": "c5259100-3d53-48c8-8694-a4c299295841",
         "name": "Biblioteca Comunal - API REST",
         "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
         "description": ""
@@ -64,7 +64,7 @@
                                     "language": "json"
                                 }
                             },
-                            "raw": "{\n  \"username\": \"asistente\",\n  \"password\": \"Biblio2026!\"\n}"
+                            "raw": "{\n  \"username\": \"bibliotecario\",\n  \"password\": \"Biblio2026!\"\n}"
                         }
                     }
                 },
@@ -149,10 +149,14 @@
                     "request": {
                         "method": "GET",
                         "url": {
-                            "raw": "http://127.0.0.1:8000/api/socios/?page_size=2",
+                            "raw": "http://127.0.0.1:8000/api/socios/?page_size=2&page=2",
                             "query": [
                                 {
                                     "key": "page_size",
+                                    "value": "2"
+                                },
+                                {
+                                    "key": "page",
                                     "value": "2"
                                 }
                             ],
@@ -226,7 +230,7 @@
                                     "language": "json"
                                 }
                             },
-                            "raw": "{\n  \"rut\": \"12.345.678-5\",\n  \"nombre\": \"Pedro González\",\n  \"email\": \"pedro.gonzalez@example.com\",\n  \"telefono\": \"+56912345678\"\n}"
+                            "raw": "{\n  \"rut\": \"27.654.321-0\",\n  \"nombre\": \"Socio de prueba\",\n  \"email\": \"socio.prueba4@example.com\",\n  \"telefono\": \"+56912345678\"\n}"
                         }
                     }
                 },
@@ -382,7 +386,7 @@
                                     "language": "json"
                                 }
                             },
-                            "raw": "{\n  \"nombre\": \"Ciencia ficción\"\n}"
+                            "raw": "{\n  \"nombre\": \"Género de prueba\"\n}"
                         }
                     }
                 },
@@ -391,11 +395,11 @@
                     "request": {
                         "method": "PUT",
                         "url": {
-                            "raw": "http://127.0.0.1:8000/api/generos/10/",
+                            "raw": "http://127.0.0.1:8000/api/generos/12/",
                             "path": [
                                 "api",
                                 "generos",
-                                "10"
+                                "12"
                             ],
                             "protocol": "http",
                             "host": [
@@ -419,7 +423,7 @@
                                     "language": "json"
                                 }
                             },
-                            "raw": "{\n  \"nombre\": \"Ciencia ficción y fantasía\"\n}"
+                            "raw": "{\n  \"nombre\": \"Género de prueba actualizado\"\n}"
                         }
                     }
                 },
@@ -428,11 +432,11 @@
                     "request": {
                         "method": "DELETE",
                         "url": {
-                            "raw": "http://127.0.0.1:8000/api/generos/10/",
+                            "raw": "http://127.0.0.1:8000/api/generos/12/",
                             "path": [
                                 "api",
                                 "generos",
-                                "10"
+                                "12"
                             ],
                             "protocol": "http",
                             "host": [
@@ -461,7 +465,14 @@
                     "request": {
                         "method": "GET",
                         "url": {
-                            "raw": "http://127.0.0.1:8000/api/libros/",
+                            "raw": "http://127.0.0.1:8000/api/libros/?search=Papelucho",
+                            "query": [
+                                {
+                                    "key": "search",
+                                    "value": "Papelucho"
+                                }
+                            ],
+                            "variable": [],
                             "path": [
                                 "api",
                                 "libros"
@@ -474,13 +485,19 @@
                                 "1"
                             ],
                             "port": "8000"
-                        }
+                        },
+                        "header": [
+                            {
+                                "key": "X-CSRFToken",
+                                "value": "LPcV7GZ1JE2ixH9tCBz6ElkmHXPdqq3U7VTGdXkdGezaxJPeetRwBDLYC77iAbVB"
+                            }
+                        ]
                     }
                 },
                 {
                     "name": "Buscar libros",
                     "request": {
-                        "method": "POST",
+                        "method": "GET",
                         "url": {
                             "raw": "http://127.0.0.1:8000/api/libros/",
                             "path": [
@@ -512,28 +529,38 @@
                             "raw": "{\n  \"isbn\": \"9789561111111\",\n  \"titulo\": \"Libro de prueba API actualizado\",\n  \"autor\": \"Autor de prueba\",\n  \"anio\": 2026,\n  \"id_genero\": 1,\n  \"ejemplares_disponibles\": 3\n}"
                         }
                     }
-                }
-            ]
-        },
-        {
-            "name": "05  - Préstamos",
-            "item": [
+                },
                 {
-                    "name": "Registrar préstamo",
+                    "name": "Obtener detalle de libro",
                     "request": {
                         "method": "GET",
                         "url": {
-                            "raw": "http://127.0.0.1:8000/api/prestamos/?page=2",
-                            "query": [
-                                {
-                                    "key": "page",
-                                    "value": "2"
-                                }
-                            ],
-                            "variable": [],
+                            "raw": "http://127.0.0.1:8000/api/libros/3/",
                             "path": [
                                 "api",
-                                "prestamos"
+                                "libros",
+                                "3"
+                            ],
+                            "protocol": "http",
+                            "host": [
+                                "127",
+                                "0",
+                                "0",
+                                "1"
+                            ],
+                            "port": "8000"
+                        }
+                    }
+                },
+                {
+                    "name": "Registrar libro",
+                    "request": {
+                        "method": "POST",
+                        "url": {
+                            "raw": "http://127.0.0.1:8000/api/libros/",
+                            "path": [
+                                "api",
+                                "libros"
                             ],
                             "protocol": "http",
                             "host": [
@@ -557,8 +584,105 @@
                                     "language": "json"
                                 }
                             },
-                            "raw": "{\n  \"id_socio\": 3,\n  \"detalles\": [\n    {\n      \"id_libro\": 2,\n      \"cantidad\": 1\n    }\n  ]\n}"
+                            "raw": "{\n  \"isbn\": \"\",\n  \"titulo\": \"\",\n  \"autor\": \"\",\n  \"anio\": 2026,\n  \"id_genero\": 1,\n  \"ejemplares_disponibles\": 2\n}"
                         }
+                    }
+                },
+                {
+                    "name": "Actualizar libro",
+                    "request": {
+                        "method": "PUT",
+                        "url": {
+                            "raw": "http://127.0.0.1:8000/api/libros/16/",
+                            "path": [
+                                "api",
+                                "libros",
+                                "16"
+                            ],
+                            "protocol": "http",
+                            "host": [
+                                "127",
+                                "0",
+                                "0",
+                                "1"
+                            ],
+                            "port": "8000"
+                        },
+                        "header": [
+                            {
+                                "key": "X-CSRFToken",
+                                "value": "LPcV7GZ1JE2ixH9tCBz6ElkmHXPdqq3U7VTGdXkdGezaxJPeetRwBDLYC77iAbVB"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            },
+                            "raw": "{\n  \"isbn\": \"9789567777777\",\n  \"titulo\": \"Libro de prueba API actualizado\",\n  \"autor\": \"Autor de prueba\",\n  \"anio\": 2026,\n  \"id_genero\": 1,\n  \"ejemplares_disponibles\": 2\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Eliminar libro",
+                    "request": {
+                        "method": "DELETE",
+                        "url": {
+                            "raw": "http://127.0.0.1:8000/api/libros/16/",
+                            "path": [
+                                "api",
+                                "libros",
+                                "16"
+                            ],
+                            "protocol": "http",
+                            "host": [
+                                "127",
+                                "0",
+                                "0",
+                                "1"
+                            ],
+                            "port": "8000"
+                        },
+                        "header": [
+                            {
+                                "key": "X-CSRFToken",
+                                "value": "LPcV7GZ1JE2ixH9tCBz6ElkmHXPdqq3U7VTGdXkdGezaxJPeetRwBDLYC77iAbVB"
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "05  - Préstamos",
+            "item": [
+                {
+                    "name": "Listar préstamos",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "http://127.0.0.1:8000/api/prestamos/",
+                            "path": [
+                                "api",
+                                "prestamos"
+                            ],
+                            "protocol": "http",
+                            "host": [
+                                "127",
+                                "0",
+                                "0",
+                                "1"
+                            ],
+                            "port": "8000"
+                        },
+                        "header": [
+                            {
+                                "key": "X-CSRFToken",
+                                "value": "LPcV7GZ1JE2ixH9tCBz6ElkmHXPdqq3U7VTGdXkdGezaxJPeetRwBDLYC77iAbVB"
+                            }
+                        ]
                     }
                 },
                 {
@@ -603,6 +727,115 @@
                             ],
                             "port": "8000"
                         }
+                    }
+                },
+                {
+                    "name": "detalle del préstamo",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "http://127.0.0.1:8000/api/prestamos/21/",
+                            "path": [
+                                "api",
+                                "prestamos",
+                                "21"
+                            ],
+                            "protocol": "http",
+                            "host": [
+                                "127",
+                                "0",
+                                "0",
+                                "1"
+                            ],
+                            "port": "8000"
+                        }
+                    }
+                },
+                {
+                    "name": "Registrar préstamo",
+                    "request": {
+                        "method": "POST",
+                        "url": {
+                            "raw": "http://127.0.0.1:8000/api/prestamos/",
+                            "path": [
+                                "api",
+                                "prestamos"
+                            ],
+                            "protocol": "http",
+                            "host": [
+                                "127",
+                                "0",
+                                "0",
+                                "1"
+                            ],
+                            "port": "8000"
+                        },
+                        "header": [
+                            {
+                                "key": "X-CSRFToken",
+                                "value": "LPcV7GZ1JE2ixH9tCBz6ElkmHXPdqq3U7VTGdXkdGezaxJPeetRwBDLYC77iAbVB"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            },
+                            "raw": "{\n  \"id_socio\": 5,\n  \"detalles\": [\n    {\n      \"id_libro\": 3,\n      \"cantidad\": 1\n    },\n    {\n      \"id_libro\": 4,\n      \"cantidad\": 1\n    }\n  ]\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Obtener detalle de préstamo",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "http://127.0.0.1:8000/api/prestamos/30/",
+                            "path": [
+                                "api",
+                                "prestamos",
+                                "30"
+                            ],
+                            "protocol": "http",
+                            "host": [
+                                "127",
+                                "0",
+                                "0",
+                                "1"
+                            ],
+                            "port": "8000"
+                        }
+                    }
+                },
+                {
+                    "name": "Devolver préstamo",
+                    "request": {
+                        "method": "POST",
+                        "url": {
+                            "raw": "http://127.0.0.1:8000/api/prestamos/30/devolver/",
+                            "path": [
+                                "api",
+                                "prestamos",
+                                "30",
+                                "devolver"
+                            ],
+                            "protocol": "http",
+                            "host": [
+                                "127",
+                                "0",
+                                "0",
+                                "1"
+                            ],
+                            "port": "8000"
+                        },
+                        "header": [
+                            {
+                                "key": "X-CSRFToken",
+                                "value": "LPcV7GZ1JE2ixH9tCBz6ElkmHXPdqq3U7VTGdXkdGezaxJPeetRwBDLYC77iAbVB"
+                            }
+                        ]
                     }
                 }
             ]
