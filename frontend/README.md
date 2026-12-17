@@ -1,16 +1,77 @@
-# React + Vite
+# Frontend - Biblioteca comunal "Letras del Sur"
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+## Descripción
 
-Currently, two official plugins are available:
+Aplicación web desarrollada con React y Vite para gestionar las operaciones de la Biblioteca comunal "Letras del Sur".
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Se conecta con el backend desarrollado en Django REST Framework mediante una API REST.
 
-## React Compiler
+## Tecnologías
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React 19
+- Vite
+- React Router DOM
+- JavaScript
+- CSS
 
-## Expanding the Oxlint configuration
+## Requisitos
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+- Node.js y npm.
+- Backend Django ejecutándose en `http://localhost:8000`.
+
+## Configuración
+
+En la carpeta `frontend/`, crear un archivo `.env` con la siguiente variable:
+
+```env
+VITE_API_URL=http://localhost:8000
+```
+
+La dirección debe coincidir con la ubicación donde se encuentre ejecutándose el backend.
+
+## Instalación
+
+Abrir una terminal en la carpeta `frontend/` y ejecutar:
+
+```powershell
+npm install
+```
+
+## Ejecución
+
+Iniciar el servidor de desarrollo:
+
+```powershell
+npm run dev
+```
+
+La aplicación estará disponible en la dirección indicada por Vite, normalmente:
+
+`http://localhost:5173/`
+
+## Compilación
+
+Para generar la versión de producción:
+
+```powershell
+npm run build
+```
+
+## Revisión del código
+
+Para ejecutar el análisis estático:
+
+```powershell
+npm run lint
+```
+
+## Funcionalidades
+
+- Inicio y cierre de sesión.
+- Recuperación y verificación de sesión.
+- Control de acceso según el rol del usuario.
+- Gestión y consulta de socios, géneros y libros.
+- Registro y consulta de préstamos.
+- Registro de devoluciones.
+- Consulta de reportes.
+
