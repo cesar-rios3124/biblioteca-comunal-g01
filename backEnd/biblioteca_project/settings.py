@@ -14,9 +14,8 @@ from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Cargar variables locales desde .env.
-# En Render se utilizarán las variables configuradas
-# directamente en el panel del servicio.
+# Cargar variables del archivo .env local.
+# En Render se utilizan las variables del panel.
 load_dotenv(BASE_DIR / ".env")
 
 
@@ -30,7 +29,7 @@ DEBUG = os.getenv("DJANGO_DEBUG", "True").strip().lower() in (
 
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
 
-# Clave únicamente para desarrollo local.
+# Clave de respaldo únicamente para desarrollo local.
 if not SECRET_KEY:
     if DEBUG:
         SECRET_KEY = "django-insecure-solo-desarrollo-local"
@@ -41,27 +40,34 @@ if not SECRET_KEY:
 
 ALLOWED_HOSTS = []
 
-# En desarrollo local.
+# Direcciones permitidas en desarrollo local.
 if DEBUG:
     ALLOWED_HOSTS.extend([
         "localhost",
         "127.0.0.1",
+
+        # IP del computador que aloja la aplicación.
+        "10.50.48.32",
     ])
 
-# Render proporciona automáticamente el hostname del servicio.
-RENDER_EXTERNAL_HOSTNAME = os.getenv("RENDER_EXTERNAL_HOSTNAME")
+# Hostname asignado automáticamente por Render.
+RENDER_EXTERNAL_HOSTNAME = os.getenv(
+    "RENDER_EXTERNAL_HOSTNAME"
+)
 
 if RENDER_EXTERNAL_HOSTNAME:
     ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
 
-# Permitir otros dominios configurados expresamente.
-extra_hosts = os.getenv("DJANGO_ALLOWED_HOSTS", "")
+# Hosts adicionales configurados por variables de entorno.
+EXTRA_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "")
 
 ALLOWED_HOSTS.extend([
     host.strip()
-    for host in extra_hosts.split(",")
+    for host in EXTRA_HOSTS.split(",")
     if host.strip()
 ])
+
+ALLOWED_HOSTS = list(dict.fromkeys(ALLOWED_HOSTS))
 
 
 # =====================================================
@@ -76,11 +82,14 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
 
+    # Django REST Framework
     "rest_framework",
     "rest_framework.authtoken",
 
+    # CORS
     "corsheaders",
 
+    # Aplicacion principal
     "biblioteca",
 ]
 
@@ -143,7 +152,7 @@ DB_SERVICE = os.getenv("DB_SERVICE")
 DB_USER = os.getenv("DB_USER")
 DB_PASSWORD = os.getenv("DB_PASSWORD")
 
-# Comprobar credenciales de Oracle.
+# Verificar las credenciales de Oracle.
 if not all([DB_HOST, DB_SERVICE, DB_USER, DB_PASSWORD]):
     raise ValueError(
         "Faltan credenciales de Oracle. "
@@ -257,23 +266,30 @@ REST_FRAMEWORK = {
 # CORS - CONEXION CON REACT
 # =====================================================
 
-FRONTEND_URL = os.getenv("FRONTEND_URL", "").strip().rstrip("/")
+FRONTEND_URL = os.getenv(
+    "FRONTEND_URL", ""
+).strip().rstrip("/")
 
 CORS_ALLOWED_ORIGINS = []
 
-# Direcciones permitidas durante el desarrollo local.
+# Direcciones permitidas para desarrollo local.
 if DEBUG:
     CORS_ALLOWED_ORIGINS.extend([
         "http://localhost:3000",
         "http://localhost:5173",
         "http://localhost:4200",
+
+        # Frontend compartido por la red institucional.
+        "http://10.50.48.32:5173",
     ])
 
-# Dirección pública del frontend.
+# Dirección pública del frontend en Render.
 if FRONTEND_URL:
     CORS_ALLOWED_ORIGINS.append(FRONTEND_URL)
 
-# Permitir envío de cookies de autenticación.
+CORS_ALLOWED_ORIGINS = list(dict.fromkeys(CORS_ALLOWED_ORIGINS))
+
+# Permitir el envío de cookies.
 CORS_ALLOW_CREDENTIALS = True
 
 
@@ -283,7 +299,9 @@ CORS_ALLOW_CREDENTIALS = True
 
 CSRF_TRUSTED_ORIGINS = list(CORS_ALLOWED_ORIGINS)
 
-CSRF_EXTRA_ORIGINS = os.getenv("CSRF_TRUSTED_ORIGINS", "")
+CSRF_EXTRA_ORIGINS = os.getenv(
+    "CSRF_TRUSTED_ORIGINS", ""
+)
 
 CSRF_TRUSTED_ORIGINS.extend([
     origin.strip().rstrip("/")
@@ -291,15 +309,19 @@ CSRF_TRUSTED_ORIGINS.extend([
     if origin.strip()
 ])
 
-# Evitar duplicados.
-CSRF_TRUSTED_ORIGINS = list(dict.fromkeys(CSRF_TRUSTED_ORIGINS))
+CSRF_TRUSTED_ORIGINS = list(
+    dict.fromkeys(CSRF_TRUSTED_ORIGINS)
+)
 
 
 # =====================================================
 # CONFIGURACION HTTPS Y PROXY DE RENDER
 # =====================================================
 
-SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SECURE_PROXY_SSL_HEADER = (
+    "HTTP_X_FORWARDED_PROTO",
+    "https"
+)
 
 SECURE_SSL_REDIRECT = not DEBUG
 
