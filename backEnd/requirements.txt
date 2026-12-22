@@ -4,3 +4,4 @@ djangorestframework
 django-cors-headers
 oracledb
 python-dotenv
+gunicorn
